@@ -20,6 +20,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Restore Allure history
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache@v5
+        with:
+          path: reports/allure-history
+          key: allure-history-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            allure-history-
+
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -56,9 +65,25 @@ jobs:
       - name: Run automated tests
         run: python -m pytest --alluredir=reports/allure-results
 
+      - name: Restore history into Allure results
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if [ -d reports/allure-history ] && [ -n "$(ls -A reports/allure-history)" ]; then
+            mkdir -p reports/allure-results/history
+            cp -R reports/allure-history/. reports/allure-results/history/
+          fi
+
       - name: Generate Allure HTML report
         if: always()
         run: allure generate reports/allure-results --clean -o reports/allure-report
+
+      - name: Save Allure history
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p reports/allure-history
+          if [ -d reports/allure-report/history ]; then
+            cp -R reports/allure-report/history/. reports/allure-history/
+          fi
 
       - name: Upload Allure results
         if: always()
