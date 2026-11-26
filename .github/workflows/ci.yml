@@ -62,8 +62,18 @@ jobs:
       - name: Run Ruff
         run: ruff check .
 
-      - name: Run automated tests
-        run: python -m pytest --alluredir=reports/allure-results
+      - name: Run automated tests with coverage
+        run: |
+          python -m pytest \
+            --cov=clients \
+            --cov=config \
+            --cov=core \
+            --cov=mock_api \
+            --cov=pages \
+            --cov=utils \
+            --cov-report=term-missing \
+            --cov-fail-under=100 \
+            --alluredir=reports/allure-results
 
       - name: Restore history into Allure results
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
