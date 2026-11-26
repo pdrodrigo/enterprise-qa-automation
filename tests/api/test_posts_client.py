@@ -1,5 +1,7 @@
 
 import allure
+import pytest
+from jsonschema import validate
 
 from clients.posts_client import PostsClient
 
@@ -8,7 +10,10 @@ from clients.posts_client import PostsClient
 @allure.feature("Posts API")
 @allure.story("Retrieve all posts")
 @allure.severity(allure.severity_level.CRITICAL)
-def test_should_get_all_posts(posts_client: PostsClient):
+def test_should_get_all_posts(
+    posts_client: PostsClient,
+    post_schema: dict,
+) -> None:
     with allure.step("Send GET request to retrieve all posts"):
         response = posts_client.get_all_posts()
 
@@ -16,22 +21,39 @@ def test_should_get_all_posts(posts_client: PostsClient):
         assert response.status_code == 200
 
     with allure.step("Validate response structure"):
-        assert isinstance(response.json(), list)
-        assert len(response.json()) > 0
+        posts = response.json()
+
+        assert isinstance(posts, list)
+        assert len(posts) > 0
+
+        for post in posts:
+            validate(
+                instance=post,
+                schema=post_schema,
+            )
 
 
 @allure.epic("Enterprise QA Automation")
 @allure.feature("Posts API")
 @allure.story("Retrieve post by ID")
 @allure.severity(allure.severity_level.CRITICAL)
-def test_should_get_post_by_id(posts_client: PostsClient):
+def test_should_get_post_by_id(
+    posts_client: PostsClient,
+    post_schema: dict,
+):
     with allure.step("Send GET request for post ID 1"):
         response = posts_client.get_post(1)
 
     with allure.step("Validate HTTP response"):
         assert response.status_code == 200
 
-    with allure.step("Validate returned post"):
+    with allure.step("Validate response against JSON Schema"):
+        validate(
+            instance=response.json(),
+            schema=post_schema,
+        )
+
+    with allure.step("Validate returned post ID"):
         assert response.json()["id"] == 1
 
 
@@ -39,7 +61,10 @@ def test_should_get_post_by_id(posts_client: PostsClient):
 @allure.feature("Posts API")
 @allure.story("Create a post")
 @allure.severity(allure.severity_level.NORMAL)
-def test_should_create_post(posts_client: PostsClient):
+def test_should_create_post(
+    posts_client: PostsClient,
+    post_schema: dict,
+):
     payload = {
         "title": "Enterprise QA Automation",
         "body": "Testing API with Python and Pytest",
@@ -52,16 +77,25 @@ def test_should_create_post(posts_client: PostsClient):
     with allure.step("Validate HTTP response"):
         assert response.status_code == 201
 
+    with allure.step("Validate created post against JSON Schema"):
+        validate(
+            instance=response.json(),
+            schema=post_schema,
+        )
+
     with allure.step("Validate created post data"):
         assert response.json()["title"] == payload["title"]
-        assert response.json()["userId"] == 1
+        assert response.json()["userId"] == payload["userId"]
 
 
 @allure.epic("Enterprise QA Automation")
 @allure.feature("Posts API")
 @allure.story("Update a post")
 @allure.severity(allure.severity_level.NORMAL)
-def test_should_update_post(posts_client: PostsClient):
+def test_should_update_post(
+    posts_client: PostsClient,
+    post_schema: dict,
+):
     payload = {
         "id": 1,
         "title": "Updated QA Automation",
@@ -75,8 +109,15 @@ def test_should_update_post(posts_client: PostsClient):
     with allure.step("Validate HTTP response"):
         assert response.status_code == 200
 
+    with allure.step("Validate updated post against JSON Schema"):
+        validate(
+            instance=response.json(),
+            schema=post_schema,
+        )
+
     with allure.step("Validate updated post data"):
         assert response.json()["title"] == payload["title"]
+        assert response.json()["userId"] == payload["userId"]
 
 
 @allure.epic("Enterprise QA Automation")
@@ -89,3 +130,22 @@ def test_should_delete_post(posts_client: PostsClient):
 
     with allure.step("Validate HTTP response"):
         assert response.status_code == 200
+        assert response.json() == {}
+
+@pytest.mark.parametrize("post_id", [9999, 0, -1])
+@allure.epic("Enterprise QA Automation")
+@allure.feature("Posts API")
+@allure.story("Retrieve posts using invalid IDs")
+@allure.severity(allure.severity_level.NORMAL)
+def test_should_return_404_when_post_id_is_invalid(
+    posts_client: PostsClient,
+    post_id: int,
+):
+    with allure.step(f"Send GET request for post ID {post_id}"):
+        response = posts_client.get_post(post_id)
+
+    with allure.step("Validate HTTP response"):
+        assert response.status_code == 404
+
+    with allure.step("Validate empty response body"):
+        assert response.json() == {}

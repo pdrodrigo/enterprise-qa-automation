@@ -27,3 +27,7 @@ src = ["."]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.mutmut]
+source_paths = ["mock_api/"]
+pytest_add_cli_args_test_selection = ["tests/api/test_validators.py"]

@@ -1,0 +1,29 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Post Schema",
+    "description": "Contract for the JSONPlaceholder Posts API",
+    "type": "object",
+    "properties": {
+        "userId": {
+            "type": "integer",
+            "minimum": 1
+        },
+        "id": {
+            "type": "integer",
+            "minimum": 1
+        },
+        "title": {
+            "type": "string"
+        },
+        "body": {
+            "type": "string"
+        }
+    },
+    "required": [
+        "userId",
+        "id",
+        "title",
+        "body"
+    ],
+    "additionalProperties": false
+}

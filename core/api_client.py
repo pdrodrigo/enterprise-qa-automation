@@ -1,5 +1,7 @@
 
-from typing import Any
+import math
+from types import TracebackType
+from typing import Any, Self
 
 import requests
 from requests import Response
@@ -16,13 +18,24 @@ class APIClient:
     def __init__(
         self,
         base_url: str | None = None,
-        timeout: int | None = None,
+        timeout: int | float | None = None,
     ) -> None:
         self.base_url = (
             base_url or settings.API_BASE_URL
         ).rstrip("/")
 
-        self.timeout = timeout or settings.DEFAULT_TIMEOUT / 1000
+
+        if timeout is not None:
+            if isinstance(timeout, bool) or not isinstance(timeout, (int, float)):
+                raise TypeError("Timeout must be a number")
+
+            if not math.isfinite(timeout) or timeout <= 0:
+                raise ValueError("Timeout must be a finite number greater than zero")
+
+        self.timeout = (
+            timeout if timeout is not None else settings.DEFAULT_TIMEOUT / 1000
+        )
+
 
         self.session = requests.Session()
 
@@ -93,3 +106,16 @@ class APIClient:
 
         self.session.close()
         logger.info("Sessão HTTP encerrada.")
+
+    def __enter__(self) -> Self:
+        """Permite utilizar o cliente com o gerenciador de contexto."""
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        """Encerra a sessão ao sair do gerenciador de contexto."""
+        self.close()

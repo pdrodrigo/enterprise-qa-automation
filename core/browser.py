@@ -41,15 +41,21 @@ class BrowserManager:
                 f"Navegador não suportado: {settings.BROWSER}"
             )
 
-        self.browser = browser_type.launch(
-            headless=settings.HEADLESS
-        )
+        try:
+            self.browser = browser_type.launch(
+                headless=settings.HEADLESS
+            )
 
-        self.context = self.browser.new_context()
+            self.context = self.browser.new_context()
 
-        self.page = self.context.new_page()
+            self.page = self.context.new_page()
 
-        self.page.set_default_timeout(settings.DEFAULT_TIMEOUT)
+            self.page.set_default_timeout(settings.DEFAULT_TIMEOUT)
+
+        except Exception:
+            logger.exception("Erro durante a inicialização do navegador.")
+            self.stop()
+            raise
 
         logger.info(
             "Navegador %s iniciado com sucesso.",
