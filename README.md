@@ -1,11 +1,14 @@
-
 # Enterprise QA Automation Framework
 
-Enterprise-level test automation framework for UI and API testing using Python.
+[![CI](https://github.com/pdrodrigo/enterprise-qa-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/pdrodrigo/enterprise-qa-automation/actions/workflows/ci.yml)
+
+A scalable and maintainable test automation framework for API and UI testing, built with Python and modern QA engineering practices.
 
 ## Overview
 
-This project demonstrates a scalable and maintainable test automation architecture using modern QA engineering practices.
+This project demonstrates an enterprise-oriented test automation architecture focused on reliability, maintainability, testability, and code quality.
+
+It includes API and UI automation, reusable test infrastructure, a mock API application, schema validation, automated reporting, and a continuous integration pipeline.
 
 ## Tech Stack
 
@@ -13,8 +16,9 @@ This project demonstrates a scalable and maintainable test automation architectu
 - Pytest
 - Playwright
 - Requests
-- Allure Report
+- Flask
 - JSON Schema
+- Allure Report
 - Ruff
 - GitHub Actions
 
@@ -22,79 +26,209 @@ This project demonstrates a scalable and maintainable test automation architectu
 
 ```text
 enterprise-qa-automation/
-├── clients/
-├── config/
-├── core/
-├── pages/
+├── clients/                 # API clients
+├── config/                  # Environment and settings
+├── core/                    # Shared API and browser infrastructure
+├── mock_api/                # Mock API application
+├── pages/                   # Page Object Model
+├── test_data/
+│   └── schemas/              # JSON schemas
 ├── tests/
-│   ├── api/
-│   ├── ui/
-│   └── conftest.py
-├── utils/
-├── reports/
+│   ├── api/                 # API and mock API tests
+│   ├── ui/                  # UI automation tests
+│   └── conftest.py          # Shared pytest fixtures
+├── utils/                    # Utilities and reporting helpers
+├── reports/                  # Allure results and reports
 ├── .github/
+│   └── workflows/             # CI workflows
 ├── pyproject.toml
 └── requirements.txt
 ```
 
-## Automated Test Coverage
+## Features
 
-### API Testing
-- Retrieve all posts
-- Retrieve post by ID
-- Create a post
-- Update a post
-- Delete a post
+### API Automation
 
-### UI Testing
-- Add tasks
-- Complete tasks
-- Remove tasks
-- Filter all tasks
-- Filter active tasks
-- Filter completed tasks
+- Reusable API client
+- GET, POST, PUT, and DELETE request testing
+- Request and response validation
+- JSON Schema validation
+- API test fixtures
+- Mock API for controlled testing scenarios
 
-## Test Execution
+### UI Automation
+
+- Playwright browser automation
+- Page Object Model
+- Task creation and completion
+- Task removal
+- Filtering tasks by status
+- Browser lifecycle management
+
+### Mock API
+
+The project includes a Flask-based mock API to support isolated and repeatable testing.
+
+It provides:
+
+- API routes for test scenarios
+- Authentication handling
+- Request validation
+- Reusable test fixtures
+
+### Reporting
+
+- Allure test reports
+- Test execution metadata
+- Environment information
+- CI-generated report artifacts
+
+## Getting Started
+
+### Requirements
+
+- Python 3.14
+- Git
+- Java 21 for Allure Report
+- Node.js 22 for the CI environment
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/pdrodrigo/enterprise-qa-automation.git
+cd enterprise-qa-automation
+```
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Linux / WSL:
+
+```bash
+source .venv/bin/activate
+```
+
+Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
 
 Install dependencies:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python -m playwright install chromium
 ```
 
-Run all tests:
+Configure environment variables using `.env.example` as a reference.
+
+## Test Execution
+
+Run the complete test suite:
 
 ```bash
 python -m pytest -v
 ```
 
-Run tests with Allure:
+Run API tests:
 
 ```bash
-python -m pytest --alluredir=reports/allure-results
-allure generate reports/allure-results --clean -o reports/allure-report
-allure open reports/allure-report
+python -m pytest tests/api -v
+```
+
+Run UI tests:
+
+```bash
+python -m pytest tests/ui -v
 ```
 
 ## Code Quality
+
+Run Ruff:
 
 ```bash
 ruff check .
 ```
 
+## Test Coverage
+
+The CI pipeline enforces **100% test coverage** for the configured production modules:
+
+- `clients`
+- `config`
+- `core`
+- `mock_api`
+- `pages`
+- `utils`
+
+Run the coverage check locally:
+
+```bash
+python -m pytest \
+  --cov=clients \
+  --cov=config \
+  --cov=core \
+  --cov=mock_api \
+  --cov=pages \
+  --cov=utils \
+  --cov-report=term-missing \
+  --cov-fail-under=100
+```
+
+## Allure Reports
+
+Generate Allure test results:
+
+```bash
+python -m pytest --alluredir=reports/allure-results
+```
+
+Generate the HTML report:
+
+```bash
+allure generate reports/allure-results --clean -o reports/allure-report
+```
+
+Open the report:
+
+```bash
+allure open reports/allure-report
+```
+
+## Continuous Integration
+
+GitHub Actions automatically runs the CI pipeline on pushes and pull requests targeting `main`.
+
+The pipeline includes:
+
+- Code quality checks with Ruff
+- Automated test execution
+- 100% coverage enforcement for configured production modules
+- Allure report generation
+- Allure report deployment to GitHub Pages
+
 ## Demo Applications
 
-- UI: https://demo.playwright.dev/todomvc/
-- API: https://jsonplaceholder.typicode.com
+- UI: [Playwright TodoMVC](https://demo.playwright.dev/todomvc/)
+- API: [JSONPlaceholder](https://jsonplaceholder.typicode.com)
 
 ## Roadmap
 
-- [x] UI automation
 - [x] API automation
+- [x] UI automation
 - [x] Page Object Model
+- [x] Reusable API client
+- [x] Mock API application
+- [x] JSON Schema validation
 - [x] Allure reporting
-- [x] Environment and executor metadata
-- [ ] GitHub Actions CI/CD
+- [x] Environment and execution metadata
+- [x] GitHub Actions CI/CD
+- [x] 100% coverage enforcement for configured production modules
 - [ ] Docker integration
-- [ ] Advanced test coverage
+- [ ] Mutation testing in CI
