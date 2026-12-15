@@ -5,6 +5,7 @@ from mock_api.validators import validate_post_payload
 
 api = Blueprint("api", __name__)
 
+
 @api.route("/posts", methods=["GET"])
 def get_posts():
     """Retorna todos os posts."""
@@ -95,3 +96,66 @@ def delete_post(post_id: int):
 def admin_dashboard():
     """Endpoint exclusivo para administradores."""
     return jsonify({"message": "Welcome, administrator!"}), 200
+
+
+@api.route("/__qa__/backlog-aghu", methods=["POST"])
+def create_backlog_execution():
+    """Cria uma execução simulada do diagnóstico Backlog AGHU."""
+
+    executions = current_app.config.setdefault(
+        "BACKLOG_EXECUTIONS",
+        {},
+    )
+
+    next_id = current_app.config.setdefault(
+        "NEXT_BACKLOG_ID",
+        1,
+    )
+
+    execution = {
+        "id": next_id,
+        "status": "CONCLUIDA",
+        "percentual": 100,
+        "etapa": "Diagnóstico concluído",
+        "erro": "",
+        "resultado": {
+            "caminho_csv": "mock/chamados_aghu.csv",
+            "caminho_priorizacao": "mock/priorizacao_aghu.xlsx",
+            "total_registros": 150,
+            "diagnostico_backlog": {
+                "total_chamados": 150,
+                "chamados_pendentes": 100,
+                "chamados_resolvidos": 50,
+            },
+        },
+    }
+
+    executions[next_id] = execution
+    current_app.config["NEXT_BACKLOG_ID"] = next_id + 1
+
+    return jsonify({
+        "id": next_id,
+        "mensagem": "Execução simulada criada com sucesso.",
+    }), 201
+
+
+@api.route(
+    "/api/diagnostico-backlog-aghu/<int:execution_id>",
+    methods=["GET"],
+)
+def get_backlog_execution(execution_id: int):
+    """Consulta uma execução simulada do diagnóstico Backlog AGHU."""
+
+    executions = current_app.config.setdefault(
+        "BACKLOG_EXECUTIONS",
+        {},
+    )
+
+    execution = executions.get(execution_id)
+
+    if execution is None:
+        return jsonify({
+            "erro": "Execução do Backlog AGHU não encontrada",
+        }), 404
+
+    return jsonify(execution), 200

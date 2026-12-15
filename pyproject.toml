@@ -13,11 +13,13 @@ python_functions = ["test_*"]
 addopts = "-v --strict-markers --tb=short"
 
 markers = [
+    "unit: Unit tests",
     "ui: User interface tests",
     "api: API tests",
     "integration: Integration tests",
     "smoke: Critical smoke tests",
-    "regression: Regression tests"
+    "regression: Regression tests",
+    "demo: Testes de demonstração, incluindo falhas intencionais"
 ]
 
 [tool.ruff]

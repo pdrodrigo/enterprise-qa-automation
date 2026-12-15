@@ -35,3 +35,19 @@ Desktop.ini
 
 # Mutation testing
 mutants/
+
+# Generated Allure artifacts
+allure-results/
+allure-report/
+reports/allure-results*/
+reports/allure-report*/
+
+# Local test databases
+test_data/*.db
+
+# Temporary backup files
+*.bak
+*.save
+
+# Accidental Windows-path report directory
+C:\\Users\\pedro.rodrigo\\allure-report-demo/

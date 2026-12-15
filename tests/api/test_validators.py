@@ -1,4 +1,3 @@
-
 import pytest
 
 from mock_api.validators import validate_post_payload
@@ -71,7 +70,6 @@ from mock_api.validators import validate_post_payload
             {"userId": 1.5, "title": "Test", "body": "Content"},
             "userId must be an integer",
         ),
-        
     ],
 )
 def test_should_validate_post_payload(payload, expected_error):

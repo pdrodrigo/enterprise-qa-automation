@@ -1,4 +1,3 @@
-
 import allure
 import pytest
 
@@ -46,7 +45,7 @@ def posts_client(api_client):
 
 @pytest.fixture
 def browser_page(request: pytest.FixtureRequest):
-    """Gerencia o navegador e captura evidências em caso de falha."""
+    """Gerencia o navegador e anexa screenshots ao Allure."""
 
     manager = BrowserManager()
     page = manager.start()
@@ -54,15 +53,15 @@ def browser_page(request: pytest.FixtureRequest):
     try:
         yield page
 
+    finally:
         report = getattr(request.node, "rep_call", None)
 
-        if report and report.failed:
+        if report and not page.is_closed():
             screenshot_dir = BASE_DIR / "reports" / "screenshots"
             screenshot_dir.mkdir(parents=True, exist_ok=True)
 
             test_name = (
-                request.node.nodeid
-                .replace("/", "_")
+                request.node.nodeid.replace("/", "_")
                 .replace("\\", "_")
                 .replace("::", "_")
                 .replace(":", "_")
@@ -76,19 +75,17 @@ def browser_page(request: pytest.FixtureRequest):
                     full_page=True,
                 )
 
-                logger.info(
-                    "Screenshot da falha salvo em: %s",
-                    screenshot_path,
-                )
+                status = "Aprovado" if report.passed else "Reprovado"
 
                 allure.attach.file(
                     str(screenshot_path),
-                    name=f"Screenshot - {request.node.name}",
+                    name=f"Screenshot - {status} - {request.node.name}",
                     attachment_type=allure.attachment_type.PNG,
                 )
 
                 logger.info(
-                    "Screenshot anexado ao relatório Allure."
+                    "Screenshot anexado ao Allure: %s",
+                    screenshot_path,
                 )
 
             except Exception:
@@ -96,8 +93,10 @@ def browser_page(request: pytest.FixtureRequest):
                     "Não foi possível salvar ou anexar a evidência."
                 )
 
-    finally:
         manager.stop()
+
+
+
 
 def pytest_sessionstart(session: pytest.Session) -> None:
     """Gera os metadados do relatório no início da execução."""
@@ -105,5 +104,14 @@ def pytest_sessionstart(session: pytest.Session) -> None:
     if hasattr(session.config, "workerinput"):
         return
 
-    generate_environment_file()
-    generate_executor_file()
+    results_dir = session.config.getoption("--alluredir")
+
+    if not results_dir:
+        logger.warning(
+            "Diretório Allure não informado. "
+            "Metadados não foram gerados."
+        )
+        return
+
+    generate_environment_file(results_dir)
+    generate_executor_file(results_dir)

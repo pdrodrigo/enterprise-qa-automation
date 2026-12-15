@@ -1,4 +1,3 @@
-
 def validate_post_payload(data: object) -> str | None:
     """Valida os campos obrigatórios e os tipos de um post."""
 

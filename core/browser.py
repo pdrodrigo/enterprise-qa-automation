@@ -1,4 +1,3 @@
-
 from playwright.sync_api import (
     Browser,
     BrowserContext,
@@ -37,14 +36,10 @@ class BrowserManager:
 
         if browser_type is None:
             self.stop()
-            raise ValueError(
-                f"Navegador não suportado: {settings.BROWSER}"
-            )
+            raise ValueError(f"Navegador não suportado: {settings.BROWSER}")
 
         try:
-            self.browser = browser_type.launch(
-                headless=settings.HEADLESS
-            )
+            self.browser = browser_type.launch(headless=settings.HEADLESS)
 
             self.context = self.browser.new_context()
 

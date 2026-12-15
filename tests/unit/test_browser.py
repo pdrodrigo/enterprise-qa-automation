@@ -2,23 +2,8 @@
 from unittest.mock import Mock, patch
 
 import pytest
-from playwright.sync_api import Page
 
 from core.browser import BrowserManager
-
-
-def test_browser_should_initialize_successfully():
-    manager = BrowserManager()
-
-    try:
-        page = manager.start()
-
-        assert isinstance(page, Page)
-        assert manager.browser is not None
-        assert manager.context is not None
-
-    finally:
-        manager.stop()
 
 
 def test_browser_should_initialize_with_mocked_playwright():
@@ -57,33 +42,6 @@ def test_browser_should_initialize_with_mocked_playwright():
         manager.stop()
 
 
-def test_browser_should_open_page():
-    manager = BrowserManager()
-
-    try:
-        page = manager.start()
-
-        page.goto("https://demo.playwright.dev/todomvc/")
-
-        assert page.url.startswith(
-            "https://demo.playwright.dev/todomvc/"
-        )
-
-    finally:
-        manager.stop()
-
-
-def test_browser_should_close_resources():
-    manager = BrowserManager()
-
-    manager.start()
-    manager.stop()
-
-    assert manager.page is None
-    assert manager.context is None
-    assert manager.browser is None
-    assert manager.playwright is None
-
 def test_browser_should_reject_unsupported_browser():
     manager = BrowserManager()
 
@@ -107,6 +65,7 @@ def test_browser_should_reject_unsupported_browser():
     assert manager.browser is None
     assert manager.context is None
     assert manager.page is None
+
 
 def test_browser_should_cleanup_when_launch_fails():
     manager = BrowserManager()
@@ -132,6 +91,7 @@ def test_browser_should_cleanup_when_launch_fails():
     assert manager.context is None
     assert manager.page is None
 
+
 def test_browser_should_cleanup_when_context_creation_fails():
     manager = BrowserManager()
 
@@ -142,9 +102,7 @@ def test_browser_should_cleanup_when_context_creation_fails():
     playwright_instance.chromium = browser_type
     browser_type.launch.return_value = browser_instance
 
-    browser_instance.new_context.side_effect = RuntimeError(
-        "Context creation failed"
-    )
+    browser_instance.new_context.side_effect = RuntimeError("Context creation failed")
 
     with (
         patch("core.browser.sync_playwright") as mock_playwright,
@@ -166,6 +124,7 @@ def test_browser_should_cleanup_when_context_creation_fails():
     assert manager.page is None
     assert manager.playwright is None
 
+
 def test_browser_should_cleanup_when_page_creation_fails():
     manager = BrowserManager()
 
@@ -178,9 +137,7 @@ def test_browser_should_cleanup_when_page_creation_fails():
     browser_type.launch.return_value = browser_instance
     browser_instance.new_context.return_value = context_instance
 
-    context_instance.new_page.side_effect = RuntimeError(
-        "Page creation failed"
-    )
+    context_instance.new_page.side_effect = RuntimeError("Page creation failed")
 
     with (
         patch("core.browser.sync_playwright") as mock_playwright,

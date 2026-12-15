@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SGC-Auditoria - Diagnóstico Backlog AGHU",
+  "type": "object",
+  "required": [
+    "id",
+    "status",
+    "percentual",
+    "etapa",
+    "erro",
+    "resultado"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PENDENTE",
+        "EM_EXECUCAO",
+        "CONCLUIDA",
+        "ERRO"
+      ]
+    },
+    "percentual": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "etapa": {
+      "type": "string"
+    },
+    "erro": {
+      "type": "string"
+    },
+    "resultado": {
+      "type": "object",
+      "required": [
+        "caminho_csv",
+        "caminho_priorizacao",
+        "total_registros",
+        "diagnostico_backlog"
+      ],
+      "properties": {
+        "caminho_csv": {
+          "type": "string"
+        },
+        "caminho_priorizacao": {
+          "type": "string"
+        },
+        "total_registros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "diagnostico_backlog": {
+	  "type": "object",
+	  "required": [
+	    "total_chamados",
+	    "chamados_pendentes",
+	    "chamados_resolvidos"
+	  ],
+	  "properties": {
+	    "total_chamados": {
+	      "type": "integer",
+	      "minimum": 0
+	    },
+	    "chamados_pendentes": {
+	      "type": "integer",
+	      "minimum": 0
+	    },
+	    "chamados_resolvidos": {
+	      "type": "integer",
+	      "minimum": 0
+	    }
+	  },
+	  "additionalProperties": false
+	}
+	      },
+	      "additionalProperties": false
+	    }
+	  },
+	  "additionalProperties": false
+	}

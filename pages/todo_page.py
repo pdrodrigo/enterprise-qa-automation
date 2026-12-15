@@ -1,4 +1,3 @@
-
 from playwright.sync_api import Locator, Page, expect
 
 
@@ -32,9 +31,7 @@ class TodoPage:
 
     def should_contain_todo(self, description: str) -> None:
         """Valida se a tarefa está presente."""
-        expect(
-            self.todo_items.filter(has_text=description)
-        ).to_have_count(1)
+        expect(self.todo_items.filter(has_text=description)).to_have_count(1)
 
     def should_have_todo_count(self, count: int) -> None:
         """Valida a quantidade de tarefas."""
@@ -44,7 +41,6 @@ class TodoPage:
         """Valida se uma tarefa foi concluída."""
         todo_item = self.todo_items.filter(has_text=description)
         expect(todo_item).to_have_class("completed")
-
 
     def filter_all(self) -> None:
         """Exibe todas as tarefas."""
@@ -66,14 +62,9 @@ class TodoPage:
     def should_show_visible_todo(self, description: str) -> None:
         """Valida se uma tarefa está visível."""
         visible_items = self.page.locator(".todo-list li:visible")
-        expect(
-            visible_items.filter(has_text=description)
-        ).to_have_count(1)
+        expect(visible_items.filter(has_text=description)).to_have_count(1)
 
     def should_not_show_visible_todo(self, description: str) -> None:
         """Valida se uma tarefa não está visível."""
         visible_items = self.page.locator(".todo-list li:visible")
-        expect(
-            visible_items.filter(has_text=description)
-        ).to_have_count(0)
-
+        expect(visible_items.filter(has_text=description)).to_have_count(0)

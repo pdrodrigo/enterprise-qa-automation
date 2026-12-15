@@ -55,6 +55,7 @@ def test_should_reject_invalid_post_payload(
     assert response.status_code == 400
     assert response.json["error"] == expected_error
 
+
 def test_should_retrieve_all_posts(mock_api_client):
     payload = {
         "userId": 1,
@@ -94,6 +95,7 @@ def test_should_return_404_when_post_does_not_exist(mock_api_client):
     assert response.status_code == 404
     assert response.json["error"] == "Post not found"
 
+
 def test_should_update_post_successfully(mock_api_client):
     payload = {
         "userId": 1,
@@ -120,6 +122,7 @@ def test_should_update_post_successfully(mock_api_client):
     assert response.json["userId"] == updated_payload["userId"]
     assert response.json["title"] == updated_payload["title"]
     assert response.json["body"] == updated_payload["body"]
+
 
 def test_should_reject_update_with_invalid_payload(mock_api_client):
     payload = {
@@ -184,6 +187,7 @@ def test_should_return_404_when_deleting_nonexistent_post(mock_api_client):
     assert response.status_code == 404
     assert response.json["error"] == "Post not found"
 
+
 def test_should_return_401_without_authentication(mock_api_client):
     response = mock_api_client.get("/admin")
 
@@ -224,6 +228,7 @@ def test_should_allow_admin_access(mock_api_client):
 
     assert response.status_code == 200
     assert response.json["message"] == "Welcome, administrator!"
+
 
 def test_should_return_401_when_bearer_token_is_empty(mock_api_client):
     response = mock_api_client.get(

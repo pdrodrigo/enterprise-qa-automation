@@ -1,18 +1,35 @@
+
 import json
 import os
 import platform
 import sys
 from datetime import datetime
 from importlib.metadata import version
+from pathlib import Path
 
 from config.settings import BASE_DIR, settings
 
 
-def generate_environment_file() -> None:
+def _get_results_dir(results_dir: Path | str | None = None) -> Path:
+    """Retorna o diretório utilizado para armazenar os resultados Allure."""
+
+    if results_dir is None:
+        results_dir = BASE_DIR / "reports" / "allure-results"
+    else:
+        results_dir = Path(results_dir)
+
+    results_dir.mkdir(parents=True, exist_ok=True)
+
+    return results_dir
+
+
+
+def generate_environment_file(
+    results_dir: Path | None = None,
+) -> None:
     """Gera os metadados do ambiente para o relatório Allure."""
 
-    results_dir = BASE_DIR / "reports" / "allure-results"
-    results_dir.mkdir(parents=True, exist_ok=True)
+    results_dir = _get_results_dir(results_dir)
 
     environment = {
         "Python_Version": platform.python_version(),
@@ -28,18 +45,18 @@ def generate_environment_file() -> None:
     environment_file = results_dir / "environment.properties"
 
     content = "\n".join(
-        f"{key}={value}"
-        for key, value in environment.items()
+        f"{key}={value}" for key, value in environment.items()
     )
 
     environment_file.write_text(content, encoding="utf-8")
 
 
-def generate_executor_file() -> None:
+def generate_executor_file(
+    results_dir: Path | None = None,
+) -> None:
     """Gera os metadados do executor da automação."""
 
-    results_dir = BASE_DIR / "reports" / "allure-results"
-    results_dir.mkdir(parents=True, exist_ok=True)
+    results_dir = _get_results_dir(results_dir)
 
     execution_time = datetime.now().astimezone().strftime(
         "%d/%m/%Y %H:%M:%S"
@@ -55,7 +72,10 @@ def generate_executor_file() -> None:
         run_number = os.getenv("GITHUB_RUN_NUMBER", "")
         run_id = os.getenv("GITHUB_RUN_ID", "")
         repository = os.getenv("GITHUB_REPOSITORY", "")
-        server_url = os.getenv("GITHUB_SERVER_URL", "https://github.com")
+        server_url = os.getenv(
+            "GITHUB_SERVER_URL",
+            "https://github.com",
+        )
 
         executor = {
             "name": "GitHub Actions",
@@ -70,9 +90,11 @@ def generate_executor_file() -> None:
 
     else:
         executor = {
-            "name": "Local Windows",
+            "name": f"Local {platform.system()}",
             "type": "local",
-            "buildName": f"Enterprise QA Automation - {execution_time}",
+            "buildName": (
+                f"Enterprise QA Automation - {execution_time}"
+            ),
             "reportName": "Enterprise QA Automation - Allure Report",
         }
 

@@ -1,4 +1,3 @@
-
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from types import SimpleNamespace
@@ -7,7 +6,7 @@ from unittest.mock import Mock
 import pytest
 
 # Carrega especificamente o conftest.py da pasta tests.
-root_conftest_path = Path(__file__).parent / "conftest.py"
+root_conftest_path = Path(__file__).resolve().parent.parent / "conftest.py"
 
 spec = spec_from_file_location(
     "root_conftest",
@@ -34,9 +33,7 @@ def test_should_skip_metadata_generation_on_xdist_worker(monkeypatch):
         lambda: pytest.fail("Executor file should not be generated"),
     )
 
-    session = SimpleNamespace(
-        config=SimpleNamespace(workerinput={})
-    )
+    session = SimpleNamespace(config=SimpleNamespace(workerinput={}))
 
     conftest.pytest_sessionstart(session)
 
@@ -47,6 +44,7 @@ def test_should_capture_and_attach_screenshot_when_test_fails(
 ):
     # Simula o navegador e sua página.
     page = Mock()
+    page.is_closed.return_value = False
     manager = Mock()
     manager.start.return_value = page
 
@@ -62,7 +60,10 @@ def test_should_capture_and_attach_screenshot_when_test_fails(
     # Simula um teste que falhou.
     request = SimpleNamespace(
         node=SimpleNamespace(
-            rep_call=SimpleNamespace(failed=True),
+            rep_call=SimpleNamespace(
+                failed=True,
+                passed=False,
+            ),
             nodeid="tests/ui/test_example.py::test_login",
             name="test_login",
         )
@@ -92,16 +93,14 @@ def test_should_capture_and_attach_screenshot_when_test_fails(
     screenshot_arguments = page.screenshot.call_args.kwargs
 
     assert screenshot_arguments["full_page"] is True
-    assert screenshot_arguments["path"].endswith(
-        "test_login.png"
-    )
+    assert screenshot_arguments["path"].endswith("test_login.png")
 
     # Verifica o anexo ao Allure.
     attach_file.assert_called_once()
 
     attachment_arguments = attach_file.call_args.kwargs
 
-    assert attachment_arguments["name"] == "Screenshot - test_login"
+    assert attachment_arguments["name"] == "Screenshot - Reprovado - test_login"
 
     # Verifica se o navegador foi encerrado.
     manager.stop.assert_called_once()
@@ -111,6 +110,7 @@ def test_should_not_capture_screenshot_when_test_passes(
     monkeypatch,
 ):
     page = Mock()
+    page.is_closed.return_value = False
     manager = Mock()
     manager.start.return_value = page
 
@@ -122,7 +122,10 @@ def test_should_not_capture_screenshot_when_test_passes(
 
     request = SimpleNamespace(
         node=SimpleNamespace(
-            rep_call=SimpleNamespace(failed=False),
+            rep_call=SimpleNamespace(
+                failed=False,
+                passed=True,
+            ),
             nodeid="tests/ui/test_example.py::test_login",
             name="test_login",
         )
@@ -143,8 +146,15 @@ def test_should_not_capture_screenshot_when_test_passes(
 
     list(fixture)
 
-    page.screenshot.assert_not_called()
-    attach_file.assert_not_called()
+    page.screenshot.assert_called_once()
+    attach_file.assert_called_once()
+
+    attachment_arguments = attach_file.call_args.kwargs
+
+    assert attachment_arguments["name"] == (
+    "Screenshot - Aprovado - test_login"
+    )
+
     manager.stop.assert_called_once()
 
 
@@ -152,9 +162,8 @@ def test_should_close_browser_when_screenshot_capture_fails(
     monkeypatch,
 ):
     page = Mock()
-    page.screenshot.side_effect = RuntimeError(
-        "Screenshot capture failed"
-    )
+    page.is_closed.return_value = False
+    page.screenshot.side_effect = RuntimeError("Screenshot capture failed")
 
     manager = Mock()
     manager.start.return_value = page
@@ -188,6 +197,3 @@ def test_should_close_browser_when_screenshot_capture_fails(
     page.screenshot.assert_called_once()
     logger_exception.assert_called_once()
     manager.stop.assert_called_once()
-
-
-
