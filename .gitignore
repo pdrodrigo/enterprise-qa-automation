@@ -51,3 +51,6 @@ test_data/*.db
 
 # Accidental Windows-path report directory
 C:\\Users\\pedro.rodrigo\\allure-report-demo/
+
+# Allure presentation and demonstration reports
+reports/allure-*/

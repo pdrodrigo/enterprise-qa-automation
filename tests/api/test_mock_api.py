@@ -20,6 +20,30 @@ def test_should_create_post_successfully(mock_api_client):
     assert response_data["body"] == payload["body"]
 
 
+def test_should_not_return_sensitive_fields_in_created_post(
+    mock_api_client,
+):
+    payload = {
+        "userId": 1,
+        "title": "Security Test",
+        "body": "Testing sensitive data masking",
+        "password": "MinhaSenhaSecreta123",
+        "token": "TokenSuperSecreto456",
+        "authorization": "Bearer CredencialSecreta789",
+    }
+
+    response = mock_api_client.post("/posts", json=payload)
+
+    assert response.status_code == 201
+
+    response_data = response.json
+
+    assert response_data["title"] == payload["title"]
+    assert "password" not in response_data
+    assert "token" not in response_data
+    assert "authorization" not in response_data
+
+
 @pytest.mark.parametrize(
     ("payload", "expected_error"),
     [

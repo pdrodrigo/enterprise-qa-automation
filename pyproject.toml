@@ -1,7 +1,7 @@
 
 [project]
 name = "enterprise-qa-automation"
-version = "1.0.0"
+version = "1.0.0rc1"
 description = "Enterprise UI, API and Integration Test Automation Framework"
 requires-python = ">=3.12"
 

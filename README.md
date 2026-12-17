@@ -12,7 +12,7 @@ It includes API and UI automation, reusable test infrastructure, a mock API appl
 
 ## Tech Stack
 
-- Python 3.14
+- Python 3.12+
 - Pytest
 - Playwright
 - Requests
@@ -87,10 +87,10 @@ It provides:
 
 ### Requirements
 
-- Python 3.14
+- Python 3.12+
 - Git
 - Java 21 for Allure Report
-- Node.js 22 for the CI environment
+- Node.js 22 for Allure CLI installation through npm (optional if already installed)
 
 ### Installation
 
@@ -201,7 +201,7 @@ Open the report:
 allure open reports/allure-report
 ```
 
-## Continuous Integration
+## Continuous Integration and Reporting
 
 GitHub Actions automatically runs the CI pipeline on pushes and pull requests targeting `main`.
 
@@ -211,7 +211,10 @@ The pipeline includes:
 - Automated test execution
 - 100% coverage enforcement for configured production modules
 - Allure report generation
-- Allure report deployment to GitHub Pages
+- Allure report artifacts for execution analysis
+- Automatic deployment of the Allure HTML report to GitHub Pages on pushes to `main`
+
+The GitHub Pages deployment publishes the test report, not the application itself.
 
 ## Demo Applications
 
@@ -219,6 +222,8 @@ The pipeline includes:
 - API: [JSONPlaceholder](https://jsonplaceholder.typicode.com)
 
 ## Roadmap
+
+### Implemented
 
 - [x] API automation
 - [x] UI automation
@@ -228,7 +233,17 @@ The pipeline includes:
 - [x] JSON Schema validation
 - [x] Allure reporting
 - [x] Environment and execution metadata
-- [x] GitHub Actions CI/CD
+- [x] GitHub Actions CI pipeline
+- [x] Allure report publication to GitHub Pages
 - [x] 100% coverage enforcement for configured production modules
+
+### In Progress
+
+- [ ] Release Candidate 1.0.0 validation
+- [ ] Technical validation and architecture review
+- [ ] Framework pilot and adoption planning
+
+### Planned
+
 - [ ] Docker integration
 - [ ] Mutation testing in CI
